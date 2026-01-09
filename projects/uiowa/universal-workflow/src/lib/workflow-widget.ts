@@ -1,6 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, OnInit, signal } from '@angular/core';
-import { finalize } from 'rxjs';
-import { LoadingPlaceholder } from './loading-placeholder';
+import { ChangeDetectionStrategy, Component, input, OnInit } from '@angular/core';
 import { WorkflowService } from './workflow.service';
 
 declare global {
@@ -18,19 +16,13 @@ declare global {
 
 @Component({
   selector: 'workflow-widget',
-  imports: [LoadingPlaceholder],
-  template: `
-    @if(loading()){
-    <div style="height: 20rem"><loading-placeholder /></div>
-    }
-    <div id="widgetContainer"></div>
-  `,
+  imports: [],
+  template: `<div id="widgetContainer"></div>`,
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkflowWidget implements OnInit {
   packageId = input<number>(0);
-  loading = signal(true);
 
   constructor(private readonly svc: WorkflowService) {}
 
@@ -40,10 +32,7 @@ export class WorkflowWidget implements OnInit {
         package_id: this.packageId(),
         client_id: c.clientId,
       };
-      this.svc
-        .lazyLoadWorkflowWidget()
-        .pipe(finalize(() => this.loading.set(false)))
-        .subscribe();
+      this.svc.lazyLoadWorkflowWidget().subscribe();
     });
   }
 }

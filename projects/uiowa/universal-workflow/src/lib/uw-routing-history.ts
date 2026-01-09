@@ -8,36 +8,35 @@ import {
   signal,
 } from '@angular/core';
 import { finalize } from 'rxjs';
-import { LoadingPlaceholder } from './loading-placeholder';
 import { WorkflowService } from './workflow.service';
 
 @Component({
   selector: 'uw-routing-history',
-  imports: [JsonPipe, LoadingPlaceholder],
+  imports: [JsonPipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="panel">
-      <div class="panel-heading">
+    <div class="uw-panel">
+      <div class="uw-panel-heading">
         <div>Workflow Routing History</div>
         <div>Package ID #{{ packageId() }}</div>
       </div>
-      <div class="panel-body">
-        @if(loading()){
-        <div style="height: 20rem"><loading-placeholder /></div>
+      <div class="uw-panel-body">
+        @if (loading()) {
+          <div style="height: 20rem" class="uw-placeholder"></div>
         } @else {
-        <routing-history [attr.history]="history() | json"></routing-history>
+          <routing-history [attr.history]="history() | json" />
         }
       </div>
     </div>
   `,
   styles: [
     `
-      .panel {
+      .uw-panel {
         background-color: #fff;
         border: 1px solid #ddd;
         border-radius: 4px;
       }
-      .panel-heading {
+      .uw-panel-heading {
         background: #fff4ad;
         padding: 0.75rem 1rem;
         border-bottom: 1px solid #ddd;
@@ -46,8 +45,34 @@ import { WorkflowService } from './workflow.service';
         font-family: 'Segoe UI', 'Roboto', Arial, Helvetica, sans-serif;
         font-weight: 600;
       }
-      .panel-body {
+      .uw-panel-body {
         padding: 1rem;
+      }
+    `,
+    `
+      .uw-placeholder {
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+      }
+      .uw-placeholder::before {
+        content: '';
+        display: block;
+        position: absolute;
+        left: -200px;
+        top: 0;
+        height: 100%;
+        width: 200px;
+        background: linear-gradient(to right, transparent 0%, #f8f8f8 30%, transparent 100%);
+        animation: load 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes load {
+        from {
+          left: -200px;
+        }
+        to {
+          left: 100%;
+        }
       }
     `,
   ],
