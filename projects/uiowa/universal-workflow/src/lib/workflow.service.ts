@@ -24,7 +24,7 @@ export interface WorkflowAllowedActions {
 @Injectable({ providedIn: 'root' })
 export class WorkflowService {
   protected readonly api: string = 'api/workflow';
-  private _loadedLibraries: { [url: string]: ReplaySubject<boolean> } = {};
+  private readonly _loadedLibraries: Record<string, ReplaySubject<boolean>> = {};
   private _widgetConfig$?: Observable<WidgetConfig>;
 
   protected httpClient = inject(HttpClient);
@@ -43,25 +43,25 @@ export class WorkflowService {
     return this.httpClient.get<string>(`${this.api}/packages/${packageId}/routing-history`);
   }
 
-  lazyLoadWorkflowWidget(): Observable<any> {
+  lazyLoadWorkflowWidget(): Observable<boolean> {
     return this.loadScript(
-      'https://workflow.uiowa.edu/workflow-widget/widgetLoader.js?v=' + new Date().getTime()
+      'https://workflow.uiowa.edu/workflow-widget/widgetLoader.js?v=' + new Date().getTime(),
     );
   }
 
-  lazyLoadHistoryWidget(): Observable<any> {
+  lazyLoadHistoryWidget(): Observable<boolean> {
     return this.loadScript(
       'https://workflow.uiowa.edu/assets/dist/embeds/history/routing-history.js?cache=' +
-        new Date().toISOString().slice(0, 13).replace(/\D/g, '')
+        new Date().toISOString().slice(0, 13).replace(/\D/g, ''),
     ); // this script will be cached for an hour
   }
 
-  private loadScript(url: string): Observable<any> {
+  private loadScript(url: string): Observable<boolean> {
     if (this._loadedLibraries[url]) {
       return this._loadedLibraries[url].asObservable();
     }
 
-    this._loadedLibraries[url] = new ReplaySubject();
+    this._loadedLibraries[url] = new ReplaySubject<boolean>(1);
 
     const script = this.document.createElement('script');
     script.type = 'text/javascript';

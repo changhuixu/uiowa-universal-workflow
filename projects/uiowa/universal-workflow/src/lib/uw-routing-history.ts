@@ -3,11 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  inject,
   input,
   OnInit,
   signal,
 } from '@angular/core';
-import { finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, finalize, switchMap, throwError } from 'rxjs';
 import { WorkflowService } from './workflow.service';
 
 @Component({
@@ -23,6 +26,8 @@ import { WorkflowService } from './workflow.service';
       <div class="uw-panel-body">
         @if (loading()) {
           <div style="height: 20rem" class="uw-placeholder"></div>
+        } @else if (error()) {
+          <div class="uw-routing-history-error" role="alert">{{ error() }}</div>
         } @else {
           <routing-history [attr.history]="history() | json" />
         }
@@ -42,7 +47,7 @@ import { WorkflowService } from './workflow.service';
         border-bottom: 1px solid #ddd;
         display: flex;
         justify-content: space-between;
-        font-family: 'Segoe UI', 'Roboto', Arial, Helvetica, sans-serif;
+        font-family: sans-serif;
         font-weight: 600;
       }
       .uw-panel-body {
@@ -74,23 +79,51 @@ import { WorkflowService } from './workflow.service';
           left: 100%;
         }
       }
+      .uw-routing-history-error {
+        color: #a01916;
+        background: #f2dede;
+        border: 1px solid #ebccd1;
+        border-radius: 4px;
+        padding: 0.75rem 1rem;
+        font-family: sans-serif;
+      }
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UwRoutingHistory implements OnInit {
-  packageId = input<number>(0);
+  /** Read once during initialization; keep this input unchanged while the component is mounted. */
+  readonly packageId = input<number>(0);
   loading = signal(true);
-  history = signal('');
+  history = signal<unknown>(null);
+  error = signal<string | null>(null);
 
-  constructor(private readonly svc: WorkflowService) {}
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly svc = inject(WorkflowService);
 
   ngOnInit(): void {
-    this.svc.lazyLoadHistoryWidget().subscribe((_) => {
-      this.svc
-        .getPackageRoutingHistory(this.packageId() || 0)
-        .pipe(finalize(() => this.loading.set(false)))
-        .subscribe((x) => this.history.set(x));
-    });
+    const packageId = this.packageId();
+    if (!Number.isSafeInteger(packageId) || packageId <= 0) {
+      this.loading.set(false);
+      this.error.set('A valid workflow package ID is required.');
+      return;
+    }
+
+    this.svc
+      .lazyLoadHistoryWidget()
+      .pipe(
+        switchMap((loaded) =>
+          loaded
+            ? this.svc.getPackageRoutingHistory(packageId)
+            : throwError(() => new Error('The routing history widget failed to load.')),
+        ),
+        catchError(() => {
+          this.error.set('Unable to load the workflow routing history.');
+          return EMPTY;
+        }),
+        finalize(() => this.loading.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((history) => this.history.set(history));
   }
 }

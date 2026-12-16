@@ -6,6 +6,8 @@
 
 This NPM package `@uiowa/universal-workflow` serves as the standard way to display Universal Workflow widget and routing history in Angular. The package contains two components, `workflow-widget` and `uw-routing-history`, and a service `WorkflowService`.
 
+Version 22 requires Angular 22.
+
 This package depends on `@uiowa/spinner` which shows a loading placeholder while the Universal Workflow data is loading.
 
 [Demo](https://changhuixu.github.io/uiowa-universal-workflow/)
@@ -53,6 +55,9 @@ This package depends on `@uiowa/spinner` which shows a loading placeholder while
   ```html
   <uw-routing-history [packageId]="13082237" />
   ```
+
+  Both components use `packageId` only once to initialize their content. Keep it unchanged for the
+  component's lifetime; create a new component instance to display a different package.
 
 - The Workflow Service
 

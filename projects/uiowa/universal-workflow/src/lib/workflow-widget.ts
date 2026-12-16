@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit } from '@angular/core';
 import { WorkflowService } from './workflow.service';
 
 declare global {
@@ -22,9 +22,10 @@ declare global {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkflowWidget implements OnInit {
-  packageId = input<number>(0);
+  /** Used once to initialize the widget; keep this input unchanged while the component is mounted. */
+  readonly packageId = input<number>(0);
 
-  constructor(private readonly svc: WorkflowService) {}
+  private readonly svc = inject(WorkflowService);
 
   ngOnInit(): void {
     this.svc.getWorkflowWidgetConfig().subscribe((c) => {
