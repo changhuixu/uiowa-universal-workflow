@@ -4,9 +4,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@uiowa/universal-workflow": [
-        "./dist/uiowa/universal-workflow"
-      ]
+      "@uiowa/universal-workflow": ["./dist/uiowa/universal-workflow"]
     },
     "strict": true,
     "noImplicitOverride": true,
@@ -33,9 +31,6 @@
     },
     {
       "path": "./projects/uiowa/universal-workflow/tsconfig.lib.json"
-    },
-    {
-      "path": "./projects/uiowa/universal-workflow/tsconfig.spec.json"
     }
   ]
 }

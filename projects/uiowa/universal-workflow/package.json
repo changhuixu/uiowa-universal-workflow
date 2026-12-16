@@ -1,6 +1,9 @@
 {
   "name": "@uiowa/universal-workflow",
   "version": "2.1.0",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "author": "Changhui Xu <changhui-xu@uiowa.edu>",
   "description": "universal-workflow, uiowa-universal-workflow, universal workflow",
   "keywords": [
@@ -17,9 +20,6 @@
   "peerDependencies": {
     "@angular/common": ">=21.0.0",
     "@angular/core": ">=21.0.0"
-  },
-  "dependencies": {
-    "tslib": "^2.3.0"
   },
   "sideEffects": false
 }
